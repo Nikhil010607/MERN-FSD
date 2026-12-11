@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "MERN User Management Exercise",
+    "description": "End-to-end checks for the user CRUD API. Run in order; Create user saves its ID for later requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Health check returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Health response has a message', () => pm.expect(pm.response.json()).to.have.property('message'));"
+      ] } }]
+    },
+    {
+      "name": "Create user",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.{{$guid}}@example.com\",\n  \"password\": \"Strong@123\",\n  \"age\": 20,\n  \"role\": \"USER\"\n}" },
+        "url": "{{baseUrl}}/api/users"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('User is created with 201', () => pm.response.to.have.status(201));",
+        "const user = pm.response.json();",
+        "pm.test('Created user has an id and default fields', () => { pm.expect(user._id).to.be.a('string'); pm.expect(user.role).to.eql('USER'); });",
+        "pm.test('Password is not returned', () => pm.expect(user).not.to.have.property('password'));",
+        "pm.collectionVariables.set('userId', user._id);"
+      ] } }]
+    },
+    {
+      "name": "List users",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Users list returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Users response is an array containing the created user', () => { const users = pm.response.json(); pm.expect(users).to.be.an('array'); pm.expect(users.some((user) => user._id === pm.collectionVariables.get('userId'))).to.eql(true); });",
+        "pm.test('List does not expose passwords', () => pm.expect(pm.response.text()).not.to.include('password'));"
+      ] } }]
+    },
+    {
+      "name": "Get user",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Single user returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Returned user is the created user', () => pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get('userId')));",
+        "pm.test('Password is not returned', () => pm.expect(pm.response.json()).not.to.have.property('password'));"
+      ] } }]
+    },
+    {
+      "name": "Update user",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"age\": 21\n}" },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('User update returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Age is updated', () => pm.expect(pm.response.json().age).to.eql(21));",
+        "pm.test('Password is not returned', () => pm.expect(pm.response.json()).not.to.have.property('password'));"
+      ] } }]
+    },
+    {
+      "name": "Delete user",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('User is deleted with 200', () => pm.response.to.have.status(200));",
+        "pm.test('Delete response confirms success', () => pm.expect(pm.response.json().message).to.eql('User deleted successfully'));"
+      ] } }]
+    }
+  ]
+}
