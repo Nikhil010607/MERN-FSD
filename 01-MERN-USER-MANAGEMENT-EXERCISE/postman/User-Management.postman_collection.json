@@ -34,6 +34,40 @@
       ] } }]
     },
     {
+      "name": "Reject unsupported update fields",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"isAdmin\": true\n}" },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Unsupported update fields return 400', () => pm.response.to.have.status(400));",
+        "pm.test('Error response identifies the unsupported field', () => pm.expect(pm.response.json().error.message).to.include('isAdmin'));"
+      ] } }]
+    },
+    {
+      "name": "Reject empty update body",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Empty update body returns 400', () => pm.response.to.have.status(400));",
+        "pm.test('Error response follows the shared format', () => pm.expect(pm.response.json().error.status).to.eql(400));"
+      ] } }]
+    },
+    {
+      "name": "Reject invalid user id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users/not-a-valid-id" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Invalid user id returns 400', () => pm.response.to.have.status(400));",
+        "pm.test('Invalid id error uses the shared format', () => pm.expect(pm.response.json().error.status).to.eql(400));"
+      ] } }]
+    },
+    {
       "name": "List users",
       "request": { "method": "GET", "url": "{{baseUrl}}/api/users" },
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
@@ -71,6 +105,14 @@
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
         "pm.test('User is deleted with 200', () => pm.response.to.have.status(200));",
         "pm.test('Delete response confirms success', () => pm.expect(pm.response.json().message).to.eql('User deleted successfully'));"
+      ] } }]
+    },
+    {
+      "name": "Deleted user returns not found",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Deleted user returns 404', () => pm.response.to.have.status(404));",
+        "pm.test('Not-found response identifies the missing user', () => pm.expect(pm.response.json().message).to.eql('User not found'));"
       ] } }]
     }
   ]
