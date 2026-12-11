@@ -24,7 +24,33 @@ app.use(errorMiddleware);
 
 const startServer = async () => {
   await connectDB();
-  app.listen(port, () => console.log(`Server running on port ${port}`));
+  const server = app.listen(port, () => console.log(`Server running on port ${port}`));
+
+  let isShuttingDown = false;
+  const shutdown = (signal) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`${signal} received; closing the server`);
+
+    server.close(async (error) => {
+      if (error) {
+        console.error('Error while closing the HTTP server:', error.message);
+        process.exitCode = 1;
+      }
+
+      try {
+        await mongoose.disconnect();
+        console.log('MongoDB disconnected');
+      } catch (disconnectError) {
+        console.error('Error while disconnecting from MongoDB:', disconnectError.message);
+        process.exitCode = 1;
+      }
+    });
+  };
+
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  return server;
 };
 
 if (require.main === module) startServer().catch((error) => {
