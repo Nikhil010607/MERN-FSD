@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const userRoutes = require('./routes/userRoute');
 const errorMiddleware = require('./middleware/errorMiddleware');
@@ -10,7 +11,11 @@ const port = process.env.PORT || 5000;
 app.use(express.json());
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ message: 'User management API is healthy' });
+  const databaseConnected = mongoose.connection.readyState === 1;
+  res.status(databaseConnected ? 200 : 503).json({
+    message: databaseConnected ? 'User management API is healthy' : 'Database connection is unavailable',
+    database: databaseConnected ? 'connected' : 'disconnected'
+  });
 });
 
 app.use('/api/users', userRoutes);
