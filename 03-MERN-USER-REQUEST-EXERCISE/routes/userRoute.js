@@ -1,0 +1,10 @@
+const express = require('express');
+const controller = require('../controller/userController');
+const { protect, authorizeRoles } = require('../middleware/authMiddleware');
+const router = express.Router();
+router.use(protect, authorizeRoles('ADMIN'));
+router.get('/', controller.getAll);
+router.get('/:id/requests', controller.getRequests);
+router.get('/:id', controller.getOne);
+router.delete('/:id', controller.remove);
+module.exports = router;

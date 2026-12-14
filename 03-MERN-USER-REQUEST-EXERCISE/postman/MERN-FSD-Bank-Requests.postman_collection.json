@@ -1,0 +1,2492 @@
+{
+  "info": {
+    "name": "MERN-FSD Bank Requests - PDF Acceptance Cases",
+    "description": "42 acceptance cases from the Exercise 03 PDF, including the variants specified in the PDF. Create the admin with npm run create-admin first. Case 02 saves the admin ID and cookie; Case 03 creates two uniquely named users and saves their IDs/cookies. Each request applies the correct role cookie automatically. Request IDs are captured from creation responses, and USER A's saved cookie is reused in case 41 after cascade deletion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "userAId",
+      "value": ""
+    },
+    {
+      "key": "userBId",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "reviewRequestId",
+      "value": ""
+    },
+    {
+      "key": "rejectRequestId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Case 01: Health check",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "01. Health check",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\"\""
+            },
+            "url": "{{baseUrl}}/health"
+          },
+          "description": "PDF acceptance case 1. Cookie role is selected automatically: PUBLIC. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 1: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 1: message', () => pm.expect(pm.response.json().message).to.eql(\"Server is running\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 02: Admin login",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "02. Admin login",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "description": "PDF acceptance case 2. Cookie role is selected automatically: PUBLIC. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 2: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 2: message', () => pm.expect(pm.response.json().message).to.eql(\"Login successful\"));",
+                  "pm.collectionVariables.set('adminId', pm.response.json().data._id);",
+                  "const c=pm.response.headers.get('Set-Cookie')||''; const m=c.match(/token=([^;]+)/); if(m)pm.collectionVariables.set('adminToken',m[1]);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 03: Register USER A and USER B",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "03. Register USER A and USER B",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User A\",\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"User@12345\",\n  \"age\": 25\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "description": "PDF acceptance case 3. Cookie role is selected automatically: PUBLIC. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userAEmail', 'pdf-user-a-'+Date.now()+'@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 3: HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Case 3: message', () => pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"));",
+                  "pm.collectionVariables.set('userAId', pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03. Register USER B",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User B\",\n  \"email\": \"{{userBEmail}}\",\n  \"password\": \"User@12345\",\n  \"age\": 26\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "description": "PDF acceptance case 3. Cookie role is selected automatically: PUBLIC. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userBEmail', 'pdf-user-b-'+Date.now()+'@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 3: HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Case 3: message', () => pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"));",
+                  "pm.collectionVariables.set('userBId', pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login USER A (save cookie for role-based cases)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"User@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeded',()=>pm.response.to.have.status(200));",
+                  "const c=pm.response.headers.get('Set-Cookie')||''; const m=c.match(/token=([^;]+)/); if(m)pm.collectionVariables.set('userAToken',m[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login USER B (save cookie for role-based cases)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userBEmail}}\",\n  \"password\": \"User@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeded',()=>pm.response.to.have.status(200));",
+                  "const c=pm.response.headers.get('Set-Cookie')||''; const m=c.match(/token=([^;]+)/); if(m)pm.collectionVariables.set('userBToken',m[1]);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 04: Create request (USER A)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "04. Create request (USER A)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase a two bedroom apartment\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 4. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 4: HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Case 4: message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));",
+                  "pm.collectionVariables.set('requestId', pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 05: Create ignores server-owned body fields",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "05. Create ignores server-owned body fields",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"PERSONAL\",\n  \"amount\": 100000,\n  \"tenureMonths\": 24,\n  \"purpose\": \"Purchase household appliances\",\n  \"user\": \"{{userBId}}\",\n  \"status\": \"APPROVED\",\n  \"reviewedBy\": \"{{adminId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 5. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 5: HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Case 5: message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));",
+                  "pm.collectionVariables.set('reviewRequestId', pm.response.json().data._id);",
+                  "pm.test('Server-owned fields ignored', () => { const d=pm.response.json().data; pm.expect(String(d.user)).to.eql(pm.collectionVariables.get('userAId')); pm.expect(d.status).to.eql('PENDING'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 06: Create without login",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "06. Create without login",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 500000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 6. Cookie role is selected automatically: NONE. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 6: HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Case 6: message', () => pm.expect(pm.response.json().message).to.eql(\"Not authorized, please login\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 07: Create as ADMIN",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "07. Create as ADMIN",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 500000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 7. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 7: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 7: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 08: Invalid create values (run each listed variant)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "08. Invalid create values (run each listed variant)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"CAR\",\n  \"amount\": 500000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Amount below minimum",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 5000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Amount above maximum",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 20000000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Tenure below minimum",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 500000,\n  \"tenureMonths\": 5,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Tenure above maximum",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 500000,\n  \"tenureMonths\": 361,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Fractional tenure",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 500000,\n  \"tenureMonths\": 12.5,\n  \"purpose\": \"Purchase a modest home\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Purpose too short",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 500000,\n  \"tenureMonths\": 48,\n  \"purpose\": \"short\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 8. Cookie role is selected automatically: USER. This folder contains every invalid-value variant listed by the PDF.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 8: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 8: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 09: Create with required fields missing",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "09. Create with required fields missing",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"HOME\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 9. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 9: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 9: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 10: My requests (USER A)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "10. My requests (USER A)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/my"
+          },
+          "description": "PDF acceptance case 10. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 10: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 10: message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 11: My requests as ADMIN",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "11. My requests as ADMIN",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/my"
+          },
+          "description": "PDF acceptance case 11. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 11: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 11: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 12: All requests as USER",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "12. All requests as USER",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 12. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 12: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 12: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 13: All requests as ADMIN (populated, no passwords)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "13. All requests as ADMIN (populated, no passwords)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 13. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 13: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 13: message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));",
+                  "pm.test('Populated users never expose passwords', () => pm.response.json().data.forEach(r => { if (r.user) pm.expect(r.user).not.to.have.property('password'); if (r.reviewedBy) pm.expect(r.reviewedBy).not.to.have.property('password'); }));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 14: Get one request as owner",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "14. Get one request as owner",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 14. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 14: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 14: message', () => pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"));",
+                  "pm.test('Owner is safely populated', () => { const u=pm.response.json().data.user; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 15: Get another user request as USER B",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "15. Get another user request as USER B",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 15. Cookie role is selected automatically: USER_B. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userBToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 15: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 15: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: you can only access your own requests\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 16: Get one request as ADMIN",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "16. Get one request as ADMIN",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 16. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 16: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 16: message', () => pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"));",
+                  "pm.test('Owner is safely populated', () => { const u=pm.response.json().data.user; pm.expect(u).to.be.an('object'); pm.expect(u).not.to.have.property('password'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 17: Malformed request id",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "17. Malformed request id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/123"
+          },
+          "description": "PDF acceptance case 17. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 17: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 17: message', () => pm.expect(pm.response.json().message).to.eql(\"Invalid request id\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 18: Unknown valid request id",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "18. Unknown valid request id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/ffffffffffffffffffffffff"
+          },
+          "description": "PDF acceptance case 18. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 18: HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Case 18: message', () => pm.expect(pm.response.json().message).to.eql(\"Request not found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 19: Edit pending request (owner)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "19. Edit pending request (owner)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2000000,\n  \"tenureMonths\": 180\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 19. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 19: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 19: message', () => pm.expect(pm.response.json().message).to.eql(\"Request updated successfully\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 20: Edit with server-owned field",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "20. Edit with server-owned field",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 20. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 20: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 20: message', () => pm.expect(pm.response.json().message).to.eql(\"Only loanType, amount, tenureMonths and purpose can be edited\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 21: Edit with empty body",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "21. Edit with empty body",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 21. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 21: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 21: message', () => pm.expect(pm.response.json().message).to.eql(\"No fields provided to update\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 22: Edit with invalid amount",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "22. Edit with invalid amount",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 22. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 22: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 22: message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 23: Edit as USER B",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "23. Edit as USER B",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 300000\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 23. Cookie role is selected automatically: USER_B. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userBToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 23: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 23: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 24: Edit as ADMIN",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "24. Edit as ADMIN",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 300000\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 24. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 24: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 24: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 25: Cancel pending request (owner)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "25. Cancel pending request (owner)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{requestId}}/cancel"
+          },
+          "description": "PDF acceptance case 25. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 25: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 25: message', () => pm.expect(pm.response.json().message).to.eql(\"Request cancelled successfully\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 26: Edit/cancel cancelled request",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "26. Edit/cancel cancelled request",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 350000\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 26. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 26: HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Case 26: message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already CANCELLED and cannot be changed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26. Cancel cancelled request",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{requestId}}/cancel"
+          },
+          "description": "PDF acceptance case 26. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 26: HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Case 26: message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already CANCELLED and cannot be changed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 27: Decide as USER",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "27. Decide as USER",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{reviewRequestId}}/status"
+          },
+          "description": "PDF acceptance case 27. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 27: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 27: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 28: Invalid decision status",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "28. Invalid decision status",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{reviewRequestId}}/status"
+          },
+          "description": "PDF acceptance case 28. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 28: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 28: message', () => pm.expect(pm.response.json().message).to.eql(\"Status must be APPROVED or REJECTED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 29: Reject without remarks",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "29. Reject without remarks",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{reviewRequestId}}/status"
+          },
+          "description": "PDF acceptance case 29. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 29: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 29: message', () => pm.expect(pm.response.json().message).to.eql(\"Remarks are required when rejecting a request\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 30: Approve request (ADMIN)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "30. Approve request (ADMIN)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Documents verified\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{reviewRequestId}}/status"
+          },
+          "description": "PDF acceptance case 30. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 30: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 30: message', () => pm.expect(pm.response.json().message).to.eql(\"Request approved successfully\"));",
+                  "pm.test('Review metadata is server set', () => { const d=pm.response.json().data; pm.expect(String(d.reviewedBy)).to.eql(pm.collectionVariables.get('adminId')); pm.expect(d.reviewedAt).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 31: Create a pending request for rejection (USER A)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "31. Create a pending request for rejection (USER A)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"EDUCATION\",\n  \"amount\": 500000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Tuition for an engineering degree\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 31. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 31: HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Case 31: message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));",
+                  "pm.collectionVariables.set('rejectRequestId', pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31. Reject another request (ADMIN)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Income documents are incomplete\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{rejectRequestId}}/status"
+          },
+          "description": "PDF acceptance case 31. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 31: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 31: message', () => pm.expect(pm.response.json().message).to.eql(\"Request rejected successfully\"));",
+                  "pm.collectionVariables.set('rejectRequestId', pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 32: Change decided request",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "32. Change decided request",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Changed decision\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests/{{reviewRequestId}}/status"
+          },
+          "description": "PDF acceptance case 32. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 32: HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Case 32: message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 33: Owner cancels approved request",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "33. Owner cancels approved request",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{reviewRequestId}}/cancel"
+          },
+          "description": "PDF acceptance case 33. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 33: HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Case 33: message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 34: List users as ADMIN, then as USER",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "34. List users as ADMIN, then as USER",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users"
+          },
+          "description": "PDF acceptance case 34. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 34: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 34: message', () => pm.expect(pm.response.json().message).to.eql(\"Users fetched successfully\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34. List users as USER",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users"
+          },
+          "description": "PDF acceptance case 34. Cookie role is selected automatically: USER. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 34: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 34: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 35: Get user valid/malformed/unknown id",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "35. Get user valid/malformed/unknown id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userBId}}"
+          },
+          "description": "PDF acceptance case 35. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 35: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 35: message', () => pm.expect(pm.response.json().message).to.eql(\"User fetched successfully\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35. Malformed user id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/123"
+          },
+          "description": "PDF acceptance case 35. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 35: HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Case 35: message', () => pm.expect(pm.response.json().message).to.eql(\"Invalid user id\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35. Unknown valid user id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/ffffffffffffffffffffffff"
+          },
+          "description": "PDF acceptance case 35. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 35: HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Case 35: message', () => pm.expect(pm.response.json().message).to.eql(\"User not found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 36: Get one user request list (including empty list)",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "36. Get one user request list (including empty list)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userBId}}/requests"
+          },
+          "description": "PDF acceptance case 36. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 36: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 36: message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));",
+                  "pm.test('Expected no requests yet', () => pm.expect(pm.response.json().count).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36. Create USER B request to verify it survives USER A deletion",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanType\": \"PERSONAL\",\n  \"amount\": 100000,\n  \"tenureMonths\": 24,\n  \"purpose\": \"Purchase household appliances\"\n}"
+            },
+            "url": "{{baseUrl}}/api/requests"
+          },
+          "description": "PDF acceptance case 36. Cookie role is selected automatically: USER_B. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userBToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 36: HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Case 36: message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 37: Request DELETE route does not exist",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "37. Request DELETE route does not exist",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/requests/{{requestId}}"
+          },
+          "description": "PDF acceptance case 37. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 37: HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Case 37: message', () => pm.expect(pm.response.json().message).to.eql(\"Route not found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 38: Delete USER A and their requests",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "38. Delete USER A and their requests",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userAId}}"
+          },
+          "description": "PDF acceptance case 38. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 38: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 38: message', () => pm.expect(pm.response.json().message).to.eql(\"User and their requests deleted successfully\"));",
+                  "pm.test('Cascade count returned', () => pm.expect(pm.response.json().deletedRequests).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38. Confirm USER B requests remain (ADMIN)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userBId}}/requests"
+          },
+          "description": "PDF acceptance case 38. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 38: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Case 38: message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));",
+                  "pm.test('Other user requests remain', () => pm.expect(pm.response.json().count).to.be.greaterThan(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 39: Delete user as USER",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "39. Delete user as USER",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userBId}}"
+          },
+          "description": "PDF acceptance case 39. Cookie role is selected automatically: USER_B. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userBToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 39: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 39: message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 40: Delete ADMIN account",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "40. Delete ADMIN account",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{adminId}}"
+          },
+          "description": "PDF acceptance case 40. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 40: HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Case 40: message', () => pm.expect(pm.response.json().message).to.eql(\"ADMIN account cannot be deleted\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 41: Use deleted USER A cookie",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "41. Use deleted USER A cookie",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "description": "PDF acceptance case 41. Cookie role is selected automatically: USER_A. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('userAToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 41: HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Case 41: message', () => pm.expect(pm.response.json().message).to.eql(\"User no longer exists\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case 42: Unknown route",
+      "description": "Run all requests in this case. Log in as the role stated on each request before sending it.",
+      "item": [
+        {
+          "name": "42. Unknown route",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/abc"
+          },
+          "description": "PDF acceptance case 42. Cookie role is selected automatically: ADMIN. ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'Cookie',value:'token='+pm.collectionVariables.get('adminToken')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case 42: HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Case 42: message', () => pm.expect(pm.response.json().message).to.eql(\"Route not found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
