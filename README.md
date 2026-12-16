@@ -22,4 +22,10 @@ Bank loan request API extending Exercise 2 with owner-based access, admin review
 - Project setup and API usage: [`03-MERN-USER-REQUEST-EXERCISE/README.md`](./03-MERN-USER-REQUEST-EXERCISE/README.md)
 - Postman request collection: [`03-MERN-USER-REQUEST-EXERCISE/postman/MERN-FSD-Bank-Requests.postman_collection.json`](./03-MERN-USER-REQUEST-EXERCISE/postman/MERN-FSD-Bank-Requests.postman_collection.json)
 
+## Exercise 04: Frontend Authentication Workflow
+
+React/Vite frontend for registration, login, session restoration, protected dashboard access, and logout against the Exercise 3 backend.
+
+- Project setup and deployment notes: [`04-MERN-AUTH-FRONTEND-EXERCISE/README.md`](./04-MERN-AUTH-FRONTEND-EXERCISE/README.md)
+
 Each exercise is kept in its own numbered folder so project files and databases remain separate.
