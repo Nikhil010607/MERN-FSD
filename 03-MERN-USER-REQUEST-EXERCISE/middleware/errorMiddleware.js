@@ -1,4 +1,5 @@
 const errorMiddleware = (error, req, res, next) => {
+  console.error('API ERROR:', error); // Add this line
   let status = error.statusCode || 500;
   let message = status >= 500 ? 'Internal server error' : (error.message || 'Internal server error');
   let errors;
