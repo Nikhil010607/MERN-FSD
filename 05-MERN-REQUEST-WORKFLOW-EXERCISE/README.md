@@ -30,9 +30,9 @@ The `my` collection route is mounted before the ID route. The server validates r
 
 ## Deployment
 
-- **Render:** create a Node web service from this repository, set the Root Directory to `05-MERN-REQUEST-WORKFLOW-EXERCISE/server`, Build Command `npm install`, Start Command `npm start`. Configure `MONGO_URI`, `NODE_ENV=production`, `JWT_SECRET`, `JWT_EXPIRES_IN=1d`, and the `ADMIN_*` variables in the Render dashboard.
+- **Render:** create a Node web service from this repository, set the Root Directory to `05-MERN-REQUEST-WORKFLOW-EXERCISE/server`, Build Command `npm install`, Start Command `npm start`. Configure only `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=1d`, and `NODE_ENV=production` in Render. Do not add `ADMIN_*` values there; create the single administrator locally with `npm run create-admin` using the local `server/.env`, then remove `ADMIN_PASSWORD` from that file.
 - **Vercel:** import the repository and set Root Directory to `05-MERN-REQUEST-WORKFLOW-EXERCISE/client`; Vercel builds with `npm run build` and outputs `dist`. Before deployment, replace `YOUR-BACKEND` in `client/vercel.json` with the deployed Render host (hostname only, no trailing slash). The `/api` rewrite precedes the SPA fallback so cookie-authenticated calls reach Express.
-- Set `CORS_ORIGIN` on Render to the exact deployed Vercel origin (comma-separated if more than one). Production cookies use credentialed CORS and `SameSite=None; Secure`; local Vite proxy uses the same-site Strict cookie.
+- The browser calls the Vercel `/api` rewrite, so browser requests remain same-origin and do not require direct cross-origin calls to Render. If you intentionally call the API directly from another origin, set `CORS_ORIGIN` on Render to that exact origin; the server enables credentialed CORS for configured origins. Authentication cookies are `HttpOnly`, `Secure` in production, and `SameSite=Strict`.
 
 ## Environment variables
 
