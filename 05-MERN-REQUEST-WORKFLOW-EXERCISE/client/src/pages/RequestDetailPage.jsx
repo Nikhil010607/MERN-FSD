@@ -18,6 +18,22 @@ export function RequestDetailPage() {
   useEffect(() => { load(); }, [load]);
   const isOwner = String(item?.user?._id || item?.user) === String(user?._id || user?.id);
   const isAdmin = user?.role === 'ADMIN';
+  async function mutate(action, payload, { skipRefresh = false, successMessage } = {}) {
+    setBusy(true); setError(''); setNotice(''); setConfirm('');
+    try {
+      const result = await action(id, payload);
+      setNotice(successMessage || result.message);
+      if (!skipRefresh) await load();
+      return true;
+    } catch (e) {
+      const message = responseMessage(e);
+      setError(message);
+      if (e.response?.status === 409) await load({ clearError: false });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
   async function saveEdit(payload) {
   const editablePayload = {
     loanType: payload.loanType,
